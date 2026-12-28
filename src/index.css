@@ -1,0 +1,265 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Shippori Mincho Dusk";
+  src: url("./assets/shippori-mincho-dusk.woff2") format("woff2");
+  font-weight: 800;
+  font-display: block;
+}
+@font-face {
+  font-family: "Zen Kaku Gothic New";
+  src: url("./assets/zen-kaku-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Zen Kaku Gothic New";
+  src: url("./assets/zen-kaku-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Zen Kaku Gothic New";
+  src: url("./assets/zen-kaku-900.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
+
+@theme {
+  --font-mincho: "Shippori Mincho Dusk", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-ui: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  --color-ink: #1d0f28;
+  --color-plum: #3a1f45;
+  --color-paper: #fff1d8;
+  --color-azure: #5fd3ff;
+  --color-ember: #ff6a2c;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-ui);
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+::selection {
+  background: var(--color-ember);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-azure);
+  outline-offset: 3px;
+}
+
+.dusk {
+  background: linear-gradient(to top, #ffcf63 0%, #f98a35 22%, #dd5438 46%, #8b3f6b 72%, #2b1c54 100%);
+}
+
+.kanji {
+  font-family: var(--font-mincho);
+  font-weight: 800;
+}
+
+/* Everything on the HUD is cut at the same angle as the opening slash. */
+.cut {
+  transform: skewX(-14deg);
+}
+.uncut {
+  transform: skewX(14deg);
+}
+
+.on-sky {
+  text-shadow: 0 0 2px rgb(29 15 40 / 0.9), 0 2px 10px rgb(29 15 40 / 0.65);
+}
+
+/* health and spirit ------------------------------------------------- */
+.bar {
+  position: relative;
+  overflow: hidden;
+  background: rgb(29 15 40 / 0.82);
+  box-shadow: 0 0 0 2px var(--color-ink);
+}
+.bar > i {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+}
+.bar > .lag {
+  background: var(--color-paper);
+  transition: transform 0.7s cubic-bezier(0.3, 0, 0.2, 1) 0.28s;
+}
+.bar > .now {
+  transition: transform 0.12s linear;
+}
+.bar > .tick {
+  inset: 0 auto 0 auto;
+  width: 2px;
+  background: var(--color-ink);
+}
+
+/* controls ----------------------------------------------------------- */
+.tile {
+  position: relative;
+  overflow: hidden;
+  background: rgb(29 15 40 / 0.84);
+  color: var(--color-paper);
+  box-shadow: inset 0 -3px 0 rgb(255 241 216 / 0.2);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s, box-shadow 0.15s, color 0.15s;
+}
+.tile:hover {
+  background: var(--color-plum);
+  box-shadow: inset 0 -3px 0 var(--color-ember);
+}
+.tile:active,
+.tile[data-hit="true"] {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.tile[aria-pressed="true"],
+.tile[aria-checked="true"] {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: inset 0 -3px 0 var(--color-ember);
+}
+.tile[data-ready="true"] {
+  color: var(--color-ink);
+  box-shadow: 0 0 0 2px var(--color-ink), 0 0 26px 2px rgb(95 211 255 / 0.75);
+}
+
+/* The game lays itself out against this box, not the browser window, so it can
+   be letterboxed to portrait or turned on its side and still fit. */
+.stage {
+  container-type: size;
+  overflow: hidden;
+}
+.safe {
+  padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+@container (width >= 48rem) and (height >= 32rem) {
+  .safe { padding: 24px; }
+}
+
+/* graphics sliders --------------------------------------------------- */
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 6px;
+  background: linear-gradient(90deg, rgb(255 241 216 / 0.7) var(--fill, 50%), rgb(255 241 216 / 0.15) var(--fill, 50%));
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  background: var(--color-paper);
+  border: 3px solid var(--color-ink);
+  box-shadow: 0 0 0 1px var(--color-paper);
+}
+.slider::-moz-range-track {
+  height: 6px;
+  background: rgb(255 241 216 / 0.15);
+}
+.slider::-moz-range-progress {
+  height: 6px;
+  background: var(--color-paper);
+}
+.slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 0;
+  background: var(--color-paper);
+  border: 3px solid var(--color-ink);
+}
+
+.seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 3px;
+}
+.seg > button {
+  min-height: 44px;
+  padding: 0 6px;
+  background: rgb(255 241 216 / 0.09);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.seg > button:hover {
+  background: rgb(255 241 216 / 0.2);
+}
+.seg > button[aria-pressed="true"] {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* cues --------------------------------------------------------------- */
+@keyframes slash-in {
+  0% { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+  14%, 84% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+  100% { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); }
+}
+@keyframes stamp {
+  0% { opacity: 0; transform: scale(1.7); }
+  12% { opacity: 1; transform: scale(0.98); }
+  18%, 82% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.03); }
+}
+@keyframes menu-in {
+  from { opacity: 0; transform: translateX(18px); }
+}
+[role="dialog"]:focus-visible {
+  outline: none;
+}
+.menu-in {
+  animation: menu-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes ghost-out {
+  to { opacity: 0; visibility: hidden; }
+}
+.cue-art {
+  animation: slash-in 2.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.cue-stamp {
+  animation: stamp var(--d, 2.6s) cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.title-out {
+  animation: ghost-out 0.9s ease 2.6s both;
+}
+.appear {
+  transition: opacity 0.9s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-in {
+    animation: none;
+  }
+  .cue-art,
+  .cue-stamp {
+    animation-name: ghost-out;
+    animation-delay: 1.6s;
+    animation-duration: 0.4s;
+  }
+}
